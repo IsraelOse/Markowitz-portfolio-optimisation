@@ -1,4 +1,5 @@
 # Reference clone & local extras
+.pyenv/
 Repos/
 Personal notes Notes.txt
 CLAUDE.md
