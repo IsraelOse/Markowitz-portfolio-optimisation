@@ -1,0 +1,25 @@
+# Reference clone & local extras
+Repos/
+Personal notes Notes.txt
+CLAUDE.md
+Portfolio Optimization.code-workspace
+.coverage
+htmlcov/
+# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+.env
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Data: ignore contents, keep the folder
+data/*
+!data/.gitkeep
+
+# OS
+.DS_Store
+Thumbs.db
