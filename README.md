@@ -5,9 +5,8 @@ An end-to-end machine learning project that forecasts stock and asset prices usi
 
 _(Needless to say it's for illustrative purposes and not financial advice)._
 
-**Live Application**: This project is hosted on a Hostinger VPS, runs every morning at 9am UTC and is accessible at [portfolio-optimisation.com](https://portfolio-optimisation.com)
+**Live Application**: This project is hosted on a Hostinger VPS, runs every morning at 9am UTC and is accessible at [portfolio-optimisation.com](https://iooanalytics.com)
 
-**Presentation Slides**: [Here](https://gamma.app/docs/Prophet-Forecasting-for-Portfolio-Optimisation-7qsgynwy1h5x3it) are slides to accompany this project.
 
 ## Components
 
@@ -28,7 +27,7 @@ Prophet is Facebook's open-source time series forecasting tool designed for busi
 
 **What is Markowitz Portfolio Optimisation?**
 
-Markowitz portfolio optimisation, also known as Modern Portfolio Theory (MPT), is a mathematical framework for constructing optimal portfolios. Developed by Harry Markowitz in 1952, it balances the trade-off between expected returns and risk.
+Markowitz portfolio optimisation also known as Modern Portfolio Theory (MPT), is a mathematical framework for constructing optimal portfolios. Developed by Harry Markowitz in 1952, it balances the trade-off between expected returns and risk.
 
 **Key Concepts:**
 
@@ -105,7 +104,6 @@ poetry install
 - Supabase account and project
   - [Starting guide](https://supabase.com/docs/guides/getting-started)
 - [Hostinger VPS](https://www.hostinger.com/vps-hosting)
-  - [Guide to deploying a Streamlit App on Hostinger VPS](https://egorhowell.notion.site/Streamlit-Deployment-Guide-on-Hostinger-VPS-2ad2dbb15bea808c9683f6da61e3a4e8?source=copy_link)
 
 ## Usage
 
