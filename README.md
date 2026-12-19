@@ -5,7 +5,7 @@ An end-to-end machine learning project that forecasts stock and asset prices usi
 
 _(Needless to say it's for illustrative purposes and not financial advice)._
 
-**Live Application**: This project is hosted on a Hostinger VPS, runs every morning at 9am UTC and is accessible at [portfolio-optimisation.com](https://iooanalytics.com)
+**Live Application**: This project is hosted on a Hostinger VPS, runs every morning at 9am UTC and is accessible at [iooanalytics.com](https://iooanalytics.com)
 
 
 ## Components
