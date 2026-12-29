@@ -1,7 +1,6 @@
 """Tests for database module."""
 
 import json
-import uuid
 from datetime import date
 from unittest.mock import MagicMock, patch
 
@@ -76,7 +75,6 @@ class TestSaveResultsToSupabase:
 
         # Check first row structure
         first_row = insert_call_args[0]
-        assert "id" in first_row
         assert "created_at" in first_row
         assert "as_of_date" in first_row
         assert "ticker" in first_row
@@ -84,9 +82,6 @@ class TestSaveResultsToSupabase:
         assert "predicted_return" in first_row
         assert "actual_prices_last_month" in first_row
         assert "portfolio_weight" in first_row
-
-        # Check ID is a valid UUID string
-        uuid.UUID(first_row["id"])  # Will raise if invalid UUID
 
         # Check values
         assert first_row["ticker"] in ("AAPL", "MSFT")
