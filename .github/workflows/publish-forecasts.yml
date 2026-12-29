@@ -7,8 +7,6 @@ on:
     workflows: [Daily Portfolio Optimisation]
     types: [completed]
   workflow_dispatch:
-  push:
-    branches: [site-export]
 
 permissions:
   contents: read
