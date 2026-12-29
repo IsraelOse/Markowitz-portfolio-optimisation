@@ -5,7 +5,7 @@ from datetime import date, timedelta
 import numpy as np
 import pandas as pd
 
-from src.processor import append_predictions, collect_recent_prices, preprocess_data
+from src.processor import collect_recent_prices, preprocess_data
 
 
 class TestProcessor:
