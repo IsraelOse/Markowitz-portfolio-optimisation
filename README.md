@@ -5,7 +5,7 @@ An end-to-end machine learning project that forecasts stock and asset prices usi
 
 _(Needless to say it's for illustrative purposes and not financial advice)._
 
-**Live Application**: This project is hosted on a Hostinger VPS, runs every morning at 9am UTC and is accessible at [iooanalytics.com](https://iooanalytics.com)
+**Live results**: GitHub Actions runs the pipeline every day (scheduled for 9am UTC, though GitHub often starts it later). The results are shown at [iooanalytics.com/forecasts](https://iooanalytics.com/forecasts/).
 
 
 ## Components
@@ -20,7 +20,7 @@ Prophet is Facebook's open-source time series forecasting tool designed for busi
 
 - Input: Historical price time series with datetime index
 - Model: Prophet fits additive components (trend, seasonality, holidays)
-- Output: Forecasted prices for each asset in the portfolio for the next trading day
+- Output: Forecasted prices for each asset in the portfolio for the next trading day. Prophet's curve can sit away from the latest price, so only its movement to the next trading day is used, applied to the latest price
 - Training: The model fits to historical price data and generates one-step-ahead forecasts
 
 ### 2. Markowitz Portfolio Optimisation
@@ -39,7 +39,7 @@ Markowitz portfolio optimisation also known as Modern Portfolio Theory (MPT), is
 **The Optimisation Problem:**
 
 ```
-Maximize: μᵀw - λ(wᵀΣw)
+Maximize: μᵀw - (λ/2)(wᵀΣw)
 
 Subject to:
 - Σwᵢ = 1 (weights sum to 1)
@@ -78,7 +78,7 @@ Optimal Portfolio Weights
     ↓
 Results Saved to Supabase
     ↓
-Streamlit Dashboard Hosted on Hostinger VPS
+forecasts.json Published for iooanalytics.com
 ```
 ## Installation
 
@@ -103,7 +103,6 @@ poetry install
   - [Setup guide](https://circleci.com/blog/setting-up-continuous-integration-with-github/)
 - Supabase account and project
   - [Starting guide](https://supabase.com/docs/guides/getting-started)
-- [Hostinger VPS](https://www.hostinger.com/vps-hosting)
 
 ## Usage
 
@@ -171,7 +170,7 @@ make dashboard
 
 The dashboard allows you to:
 - View portfolio weights and predictions for any date
-- Analywe individual stock performance over time
+- Analyse individual stock performance over time
 - Compare predicted vs actual prices
 - Track prediction accuracy metrics
 

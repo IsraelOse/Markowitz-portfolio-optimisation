@@ -10,9 +10,9 @@ import pandas as pd
 
 from src.database import save_results_to_supabase
 from src.extractor import extract_data
-from src.model import ProphetModel
+from src.model import ProphetModel, next_trading_day, previous_trading_day
 from src.optimiser import optimize_portfolio_mean_variance
-from src.processor import append_predictions, collect_recent_prices, preprocess_data
+from src.processor import collect_recent_prices, preprocess_data
 from src.settings import END_DATE, PORTFOLIO_TICKERS, START_DATE
 from dotenv import load_dotenv
 
@@ -40,7 +40,7 @@ def run_optimisation(
     Returns:
         Dictionary containing optimisation results with keys:
         - date: date object representing date optimisation was run
-        - prediction_date: date object for the prediction (next day after last historical date)
+        - prediction_date: date object for the prediction (next trading day after last historical date)
         - predictions: dict[str, float] of predicted prices for each ticker
         - current_prices: dict[str, float] of current prices for each ticker
         - predicted_returns: dict[str, float] of predicted returns for each ticker
@@ -63,6 +63,12 @@ def run_optimisation(
     logger.info("Preprocessing data...")
     portfolio_data = preprocess_data(all_stock_data)
 
+    # Yahoo sometimes lacks a price for the latest day. A forecast from older prices would be wrong.
+    last_date = next(iter(portfolio_data.values())).index[-1]
+    expected_date = previous_trading_day(as_of_date)
+    if last_date != expected_date:
+        raise ValueError(f"Latest prices are from {last_date}, expected {expected_date}")
+
     # 3. Predict next step using Prophet
     logger.info("Generating predictions...")
     model = ProphetModel()
@@ -71,14 +77,11 @@ def run_optimisation(
     # 4. Collect actual price history for the past month
     actual_prices_last_month = collect_recent_prices(portfolio_data)
 
-    # 5. Append predictions to historical data
-    predicted_data = append_predictions(portfolio_data, predictions, predicted_returns)
-
-    # 6. Optimise portfolio using predicted returns as expected returns
+    # 5. Optimise portfolio using predicted returns as expected returns
     logger.info("Calculating optimal portfolio allocation...")
-    weights_dict = optimize_portfolio_mean_variance(predicted_data)
+    weights_dict = optimize_portfolio_mean_variance(portfolio_data, predicted_returns)
 
-    # 7. Log results
+    # 6. Log results
     logger.info("Portfolio Optimisation Results")
     logger.info(f"Date: {as_of_date}")
 
@@ -96,6 +99,7 @@ def run_optimisation(
 
     return {
         "date": as_of_date,
+        "prediction_date": next_trading_day(last_date),
         "predictions": predictions,
         "predicted_returns": predicted_returns,
         "actual_prices_last_month": actual_prices_last_month,

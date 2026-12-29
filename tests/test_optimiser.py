@@ -62,7 +62,9 @@ class TestPortfolioOptimisation:
         )
 
         data_dict = {"ASSET1": df1, "ASSET2": df2}
-        optimal_weights = optimize_portfolio_mean_variance(data_dict)
+        optimal_weights = optimize_portfolio_mean_variance(
+            data_dict, {"ASSET1": 0.001, "ASSET2": 0.002}
+        )
 
         assert isinstance(optimal_weights, dict)
         assert len(optimal_weights) == 2
@@ -94,7 +96,7 @@ class TestPortfolioOptimisation:
         min_allocation = 0.1  # 10% minimum
 
         optimal_weights = optimize_portfolio_mean_variance(
-            data_dict, minimum_allocation=min_allocation
+            data_dict, {"ASSET1": 0.001, "ASSET2": 0.002}, minimum_allocation=min_allocation
         )
 
         assert isinstance(optimal_weights, dict)
@@ -102,3 +104,17 @@ class TestPortfolioOptimisation:
         assert np.isclose(sum(optimal_weights.values()), 1.0, rtol=1e-5)
         assert all(w >= min_allocation for w in optimal_weights.values())
         assert all(w <= 1.0 for w in optimal_weights.values())
+
+    def test_higher_forecast_gets_more_weight(self) -> None:
+        """Test that the forecasts, not past average returns, decide between equally risky assets."""
+        returns = np.random.default_rng(0).normal(0, 0.02, 100)
+        data_dict = {
+            "PAST_WINNER": pd.DataFrame({"Returns": returns + 0.01}),
+            "FORECAST_WINNER": pd.DataFrame({"Returns": -returns}),
+        }
+
+        weights = optimize_portfolio_mean_variance(
+            data_dict, {"PAST_WINNER": 0.0, "FORECAST_WINNER": 0.01}
+        )
+
+        assert weights["FORECAST_WINNER"] > weights["PAST_WINNER"]

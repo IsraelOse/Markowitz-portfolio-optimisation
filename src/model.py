@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import logging
-from datetime import date
+from datetime import date, timedelta
 
+import numpy as np
 import pandas as pd
 import pandas_market_calendars as mcal
 from prophet import Prophet
@@ -12,6 +13,18 @@ from prophet import Prophet
 from .settings import HOLIDAY_NAME_MAP, PROPHET_PARAMS
 
 logger = logging.getLogger(__name__)
+
+
+def previous_trading_day(day: date) -> date:
+    """Return the last New York Stock Exchange trading day before the given day."""
+    days = mcal.get_calendar("XNYS").valid_days(day - timedelta(days=10), day - timedelta(days=1))
+    return days[-1].date()
+
+
+def next_trading_day(day: date) -> date:
+    """Return the first New York Stock Exchange trading day after the given day."""
+    days = mcal.get_calendar("XNYS").valid_days(day + timedelta(days=1), day + timedelta(days=10))
+    return days[0].date()
 
 
 def _normalise_holiday_name(name: str) -> str:
@@ -97,7 +110,7 @@ class ProphetModel:
 
     def fit(self, price_series: pd.Series) -> ProphetModel:
         """
-        Fit Prophet model to price series with trading holidays.
+        Fit Prophet to the logarithm of the prices, with trading holidays.
 
         Args:
             price_series: Historical price series with datetime index
@@ -106,7 +119,7 @@ class ProphetModel:
             Self (ProphetModel instance) for method chaining
         """
         # Prepare data for Prophet (requires 'ds' and 'y' columns)
-        df = pd.DataFrame({"ds": price_series.index, "y": price_series.values})
+        df = pd.DataFrame({"ds": price_series.index, "y": np.log(price_series.to_numpy())})
 
         # Get trading holidays for the date range in the data
         start_date = price_series.index.min()
@@ -142,29 +155,27 @@ class ProphetModel:
 
     def predict_next(self, price_series: pd.Series) -> float:
         """
-        Fit model and predict next day's price in one step.
+        Fit the model and predict the close on the next trading day.
+
+        Prophet draws a smooth curve that can sit well above or below the latest price. Only
+        the curve's movement from the last day to the next trading day is used, and it is
+        applied to the latest price.
 
         Args:
             price_series: Historical price series including current day
 
         Returns:
-            Predicted price for next day
+            Predicted price for the next trading day
         """
-
         self.fit(price_series)
-
-        # Get the last date from the series
-        last_date = price_series.index[-1]
-
-        # Create future dataframe with next day
-        future = pd.DataFrame({"ds": pd.date_range(start=last_date, periods=2, freq="D")[1:]})
-
-        # Make prediction
         if self.model is None:
             raise RuntimeError("Model not fitted")
-        forecast = self.model.predict(future)
 
-        return float(forecast["yhat"].iloc[0])
+        last_day = pd.Timestamp(price_series.index[-1])
+        next_day = pd.Timestamp(next_trading_day(last_day.date()))
+        curve = self.model.predict(pd.DataFrame({"ds": [last_day, next_day]}))["yhat"]
+
+        return float(price_series.iloc[-1] * np.exp(curve.iloc[1] - curve.iloc[0]))
 
     def predict_for_tickers(
         self,
@@ -193,7 +204,7 @@ class ProphetModel:
             current_price = df_stock["Price"].iloc[-1]
             current_prices[ticker] = current_price
 
-            # Predict next day price
+            # Predict the price on the next trading day
             predicted_price = self.predict_next(df_stock["Price"])
             predictions[ticker] = predicted_price
 

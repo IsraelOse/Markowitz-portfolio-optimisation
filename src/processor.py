@@ -39,42 +39,6 @@ def preprocess_data(all_stock_data: dict[str, pd.DataFrame]) -> dict[str, pd.Dat
     return aligned_all_stock_data
 
 
-def append_predictions(
-    portfolio_data: dict[str, pd.DataFrame],
-    predictions: dict[str, float],
-    predicted_returns: dict[str, float],
-) -> dict[str, pd.DataFrame]:
-    """
-    Append predicted price and return to each ticker's DataFrame.
-
-    Args:
-        portfolio_data: Dictionary of historical DataFrames per ticker
-        predictions: Dictionary of predicted prices per ticker
-        predicted_returns: Dictionary of predicted returns per ticker
-
-    Returns:
-        Updated dictionary with an additional row for each ticker
-    """
-    updated_portfolio_data = {}
-
-    for ticker, df in portfolio_data.items():
-        df_copy = df.copy()
-
-        last_date = df_copy.index[-1]
-        prediction_date = last_date + timedelta(days=1)
-
-        # Create and append prediction row
-        new_row = pd.DataFrame(
-            {"Price": [predictions[ticker]], "Returns": [predicted_returns[ticker]]},
-            index=[prediction_date],
-        )
-        df_copy = pd.concat([df_copy, new_row])
-
-        updated_portfolio_data[ticker] = df_copy
-
-    return updated_portfolio_data
-
-
 def collect_recent_prices(
     portfolio_data: dict[str, pd.DataFrame],
     days: int = 30,

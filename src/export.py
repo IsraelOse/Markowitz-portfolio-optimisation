@@ -16,6 +16,7 @@ from src.settings import SUPABASE_TABLE_NAME
 
 PAGE_SIZE = 1000
 MAX_FORECASTS = 60  # Trading days of forecasts kept per ticker
+MODEL_START = date(2026, 12, 29)  # Older forecasts came from an earlier model and are left out
 
 
 def fetch_rows(client: Any) -> list[dict[str, Any]]:
@@ -42,7 +43,9 @@ def trading_sessions(start: date, end: date) -> list[date]:
     return [day.date() for day in mcal.get_calendar("XNYS").valid_days(start, end)]
 
 
-def build_export(rows: list[dict[str, Any]], sessions: list[date]) -> dict[str, Any]:
+def build_export(
+    rows: list[dict[str, Any]], sessions: list[date], model_start: date = date.min
+) -> dict[str, Any]:
     """
     Arrange saved rows by ticker and match each forecast with the close it was predicting.
 
@@ -53,6 +56,7 @@ def build_export(rows: list[dict[str, Any]], sessions: list[date]) -> dict[str, 
     Args:
         rows: Supabase rows ordered from oldest to newest
         sessions: Trading days covering the price histories and the next close
+        model_start: Forecasts made before this day are left out, but their prices are used
 
     Returns:
         Dictionary with 'updated' and 'tickers', ready to be saved as JSON
@@ -73,6 +77,8 @@ def build_export(rows: list[dict[str, Any]], sessions: list[date]) -> dict[str, 
 
         closes = dict(zip(past[-len(history) :], history, strict=True))
         prices.setdefault(ticker, {}).update(closes)
+        if as_of < model_start:
+            continue
         forecasts.setdefault(ticker, {})[target] = {
             "target": target.isoformat(),
             "lastClose": round(float(history[-1]), 2),
@@ -115,9 +121,8 @@ def main(path: str = "forecasts.json") -> None:
 
     first = date.fromisoformat(rows[0]["as_of_date"][:10])
     today = datetime.now(timezone.utc).date()
-    export = build_export(
-        rows, trading_sessions(first - timedelta(days=60), today + timedelta(days=10))
-    )
+    sessions = trading_sessions(first - timedelta(days=60), today + timedelta(days=10))
+    export = build_export(rows, sessions, MODEL_START)
     if not export["tickers"]:
         sys.exit("No usable forecasts found")
     Path(path).write_text(json.dumps(export, separators=(",", ":")), encoding="utf-8")

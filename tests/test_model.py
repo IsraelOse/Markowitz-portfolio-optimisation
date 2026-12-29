@@ -1,9 +1,16 @@
 """Tests for Prophet model module."""
 
+from datetime import date
+
 import numpy as np
 import pandas as pd
 
-from src.model import ProphetModel, _get_us_trading_holidays
+from src.model import (
+    ProphetModel,
+    _get_us_trading_holidays,
+    next_trading_day,
+    previous_trading_day,
+)
 
 
 class TestProphetModel:
@@ -137,3 +144,19 @@ class TestProphetModel:
         assert model.model.yearly_seasonality is True
         assert model.model.weekly_seasonality is True
         assert model.model.daily_seasonality is False
+
+    def test_forecast_starts_from_the_latest_price(self) -> None:
+        """Test that a sudden drop does not make the model forecast a jump back to the old level."""
+        dates = pd.bdate_range("2024-01-02", periods=300)
+        prices = 100 + np.random.default_rng(0).normal(0, 0.5, 300)
+        prices[-1] = 80.0
+
+        predicted = ProphetModel().predict_next(pd.Series(prices, index=dates))
+
+        assert abs(predicted / 80.0 - 1) < 0.03
+
+    def test_trading_days_skip_weekends_and_holidays(self) -> None:
+        """Test the trading days around Christmas 2025, a Thursday."""
+        assert next_trading_day(date(2025, 12, 24)) == date(2025, 12, 26)
+        assert next_trading_day(date(2025, 12, 26)) == date(2025, 12, 29)
+        assert previous_trading_day(date(2025, 12, 29)) == date(2025, 12, 26)

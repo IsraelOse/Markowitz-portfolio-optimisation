@@ -50,15 +50,17 @@ def calculate_mean_variance(
 
 def optimize_portfolio_mean_variance(
     data_dict: dict[str, pd.DataFrame],
+    expected_returns: dict[str, float],
     minimum_allocation: float = MINIMUM_ALLOCATION,
     maximum_allocation: float = MAXIMUM_ALLOCATION,
     risk_aversion: float = RISK_AVERSION,
 ) -> dict[str, float]:
     """
-    Optimise portfolio using mean-variance (maximise return - risk_penalty).
+    Optimise portfolio using mean-variance (maximise forecast return - risk penalty).
 
     Args:
-        data_dict: Dictionary of DataFrames with 'Returns' column
+        data_dict: Dictionary of DataFrames with 'Returns' column, used to measure risk
+        expected_returns: Forecast return for each ticker
         minimum_allocation: Minimum allocation for each asset (default: MINIMUM_ALLOCATION)
         maximum_allocation: Maximum allocation for each asset (default: MAXIMUM_ALLOCATION)
         risk_aversion: Risk-aversion coefficient (lambda) (default: RISK_AVERSION)
@@ -69,8 +71,9 @@ def optimize_portfolio_mean_variance(
     Raises:
         ValueError: If optimisation fails
     """
-    mu, cov = calculate_mean_variance(data_dict)
+    _, cov = calculate_mean_variance(data_dict)
     tickers = list(data_dict.keys())
+    mu = np.array([expected_returns[ticker] for ticker in tickers])
     num_assets = len(tickers)
 
     # Objective: maximise return - (lambda/2) * variance

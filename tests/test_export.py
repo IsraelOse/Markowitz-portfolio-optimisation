@@ -65,3 +65,14 @@ def test_fetch_rows_reads_every_page() -> None:
 
 def test_trading_sessions_leave_out_holidays_and_weekends() -> None:
     assert trading_sessions(date(2025, 12, 22), date(2025, 12, 30)) == SESSIONS
+
+
+def test_leaves_out_forecasts_from_the_earlier_model() -> None:
+    rows = [
+        make_row("2025-12-24", [100.0, 101.0], 105.0),
+        make_row("2025-12-26", [101.0, 102.0], 103.0),
+    ]
+    ticker = build_export(rows, SESSIONS, date(2025, 12, 26))["tickers"][0]
+
+    assert [item["target"] for item in ticker["forecasts"]] == ["2025-12-26"]
+    assert ticker["closes"][0] == ["2025-12-22", 100.0]
