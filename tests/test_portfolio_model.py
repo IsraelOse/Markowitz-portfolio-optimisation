@@ -70,12 +70,19 @@ def test_caution_reduces_the_amount_invested(market: Market) -> None:
 
 def test_trust_is_earned() -> None:
     rng = np.random.default_rng(3)
-    days = np.repeat(pd.bdate_range("2024-01-01", periods=60), 50)
+    days = np.repeat(pd.bdate_range("2024-01-01", periods=300), 50)
     forecast = rng.normal(0, 0.01, len(days))
-    history = pd.DataFrame({"day": days, "forecast": forecast, "actual": forecast * 0.5})
-    assert trust_in_forecasts(history) == pytest.approx(0.5)
+    noise = rng.normal(0, 0.01, len(days))
+    history = pd.DataFrame({"day": days, "forecast": forecast, "actual": forecast * 0.5 + noise})
+    assert trust_in_forecasts(history) == pytest.approx(0.5, abs=0.03)
     assert trust_in_forecasts(history.assign(actual=-forecast)) == 0
-    assert trust_in_forecasts(history[history["day"] < "2024-01-20"]) == 0
+    assert trust_in_forecasts(history[history["day"] < "2024-06-01"]) == 0  # Too short.
+    assert trust_in_forecasts(history.assign(actual=noise)) == 0  # Not clearly better than luck.
+
+
+def test_the_model_invests_without_any_forecast(market: Market) -> None:
+    w, _ = solve(market, Policy(risk_aversion=1.0), pd.Series(0.0, TICKERS), 0.0)
+    assert w.sum() > 0.3
 
 
 def test_unfinished_forecasts_are_not_scored(market: Market) -> None:

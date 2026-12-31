@@ -73,7 +73,7 @@ def decide(
         trust = trust_in_forecasts(finished(past, closes, horizon))
     expected = expected_returns(forecast, trust, risk.beta, cash, policy, horizon)
     sectors = {t: SECTOR_OF[t] for t in names}
-    weights = optimise(expected, risk, sectors, cash, policy, current, rebalances=252 / horizon)
+    weights = optimise(expected, risk, sectors, cash, policy, current)
     return weights, trust
 
 

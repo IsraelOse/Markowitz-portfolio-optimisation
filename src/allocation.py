@@ -31,6 +31,7 @@ class Policy:
     sector_limit: float = 0.30
     beta_limit: float = 1.0
     trading_cost: float = 0.0005  # per dollar traded
+    replacements: float = 1.0  # times a year a holding is expected to be replaced
     borrow_spread: float = 0.025  # borrowing rate above the cash rate
     market_premium: float = 0.05  # yearly reward for holding the market
 
@@ -71,7 +72,6 @@ def optimise(
     cash: float,
     policy: Policy,
     current: pd.Series | None = None,
-    rebalances: float = 52,
 ) -> pd.Series:
     """Return the target weight of each stock. What is left over is cash, or a loan if negative."""
     names = list(expected.index)
@@ -108,7 +108,7 @@ def optimise(
         - (cash + policy.borrow_spread) * loan
         - error * spread
         - policy.risk_aversion * squared
-        - rebalances * policy.trading_cost * cp.sum(buy + sell)
+        - policy.replacements * policy.trading_cost * cp.sum(buy + sell)
     )
     problem = cp.Problem(cp.Maximize(objective), constraints)
     with warnings.catch_warnings():
@@ -121,17 +121,23 @@ def optimise(
     return pd.Series(weights, index=names)
 
 
-def trust_in_forecasts(history: pd.DataFrame, minimum_days: int = 26) -> float:
+def trust_in_forecasts(history: pd.DataFrame, minimum_years: float = 1.0) -> float:
     """How far past forecasts deserve to be believed, from 0 (not at all) to 1 (fully).
 
     This is the slope of what happened on what was forecast, comparing stocks with each other
-    on the same day. `history` has columns day, forecast and actual, for finished forecasts.
+    on the same day. It stays at 0 until there is a year of evidence and the slope is more than
+    twice its standard error, so a short lucky spell earns nothing. `history` has columns day,
+    forecast and actual, for finished forecasts.
     """
-    if history.empty or history["day"].nunique() < minimum_days:
+    if history.empty or (history["day"].max() - history["day"].min()).days < 365 * minimum_years:
         return 0.0
     by_day = history.groupby("day")[["forecast", "actual"]]
     centred = history[["forecast", "actual"]] - by_day.transform("mean")
     spread = float((centred["forecast"] ** 2).sum())
     if spread == 0:
         return 0.0
-    return float(np.clip((centred["forecast"] * centred["actual"]).sum() / spread, 0, 1))
+    slope = float((centred["forecast"] * centred["actual"]).sum()) / spread
+    # Stocks move together, so each day counts as one observation.
+    surprise = centred["forecast"] * (centred["actual"] - slope * centred["forecast"])
+    error = float((surprise.groupby(history["day"]).sum() ** 2).sum()) ** 0.5 / spread
+    return float(np.clip(slope, 0, 1)) if slope > 2 * error else 0.0

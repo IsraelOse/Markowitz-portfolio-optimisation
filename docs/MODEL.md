@@ -18,14 +18,14 @@ The code is in `src/allocation.py`.
 |---|---|---|
 | $\mu_i$ | expected yearly return | $r_f + \beta_i \pi + \varphi \cdot (f_i - \bar f)$ |
 | $f_i$, $\bar f$ | yearly forecast return, and the average forecast | the forecasting model |
-| $\varphi$ | trust in the forecasts, 0 to 1 | slope of past outcomes on past forecasts |
+| $\varphi$ | trust in the forecasts, 0 to 1 | slope of past outcomes on past forecasts, once there is a year of evidence and it is clearly above zero |
 | $\Sigma$, $\sigma_i$ | yearly covariance and volatility | two years of returns, Ledoit-Wolf shrinkage |
 | $\beta_i$ | sensitivity to the market | two years against SPY, shrunk towards 1 |
 | $\pi$ | reward for market risk | assumed 5% a year |
 | $r_f$, $r_b$ | cash rate and borrowing rate | US Treasury bill yield, and 2.5 points more |
 | $AA^\top$ | covariance of the error in $\mu$ | $\Sigma$ divided by the years of data |
 | $k$, $\gamma$ | caution and risk aversion | tuned on 2016 to 2022 |
-| $\kappa$, $H$ | trading cost and rebalances per year | 0.05% per dollar traded |
+| $\kappa$, $H$ | trading cost, and times a year a holding is replaced | 0.05% per dollar traded, and 1 |
 
 ## Objective
 
