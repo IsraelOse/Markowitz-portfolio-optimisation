@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import sys
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -120,7 +120,7 @@ def main(path: str = "forecasts.json") -> None:
         sys.exit("Supabase returned no rows")
 
     first = date.fromisoformat(rows[0]["as_of_date"][:10])
-    today = datetime.now(timezone.utc).date()
+    today = datetime.now(UTC).date()
     sessions = trading_sessions(first - timedelta(days=60), today + timedelta(days=10))
     export = build_export(rows, sessions, MODEL_START)
     if not export["tickers"]:

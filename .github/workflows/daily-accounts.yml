@@ -1,0 +1,43 @@
+name: Update the simulated accounts
+
+# Decides new weights when they are due, before the market opens, then values the accounts.
+# decisions.json only grows, and the history of the account-data branch shows when each was made.
+on:
+  schedule:
+    - cron: '41 9 * * 1-6'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: simulated-accounts
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pipx install poetry
+      - run: poetry install --only main --no-interaction
+      - name: Get the earlier decisions
+        run: |
+          if git ls-remote --exit-code origin refs/heads/account-data; then
+            git fetch --no-tags origin account-data:refs/remotes/origin/account-data
+            git worktree add -B account-data accounts origin/account-data
+          else
+            git worktree add --orphan -b account-data accounts
+          fi
+      - run: poetry run python -m src.live accounts
+      - name: Save the accounts
+        working-directory: accounts
+        run: |
+          git config user.name github-actions
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add decisions.json accounts.json
+          git diff --cached --quiet || git commit -q -m "Accounts on $(date -u +%F) [skip ci]"
+          git push -q origin account-data

@@ -1,12 +1,12 @@
 # Claude Code - working agreement for this repo
 
-Role: Claude is the head analyst. It assigns tickets, gives hints, and reviews.
-IO writes the code and works through the errors himself (learning curve).
+IO asked Claude to write the code for the five-model rebuild (2026-12-31). IO owns the modelling
+decisions and explains them to reviewers, and says openly that AI helped with the coding.
+Every model needs a plain-language explanation in `docs/`, covering what a reviewer may ask.
 
-Do NOT write or auto-edit solution code unless explicitly asked. When IO is stuck,
-point to the file, the concept, and what to look up, not the finished answer.
-
-Stack: Python + Poetry, yfinance, Prophet, Markowitz (mean-variance), CircleCI,
-GitHub Actions, Supabase, Streamlit.
+Stack: Python + Poetry, yfinance, Prophet, CVXPY with SCIP, CircleCI, GitHub Actions, Supabase,
+Streamlit.
 
 Heavy compute (ML training, simulations) runs locally on IO's PC.
+Prices from 2023 onwards are the final test period. Do not use them for tuning
+(`docs/decisions/0003-locked-test-period.md`).

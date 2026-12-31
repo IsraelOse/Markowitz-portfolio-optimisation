@@ -50,4 +50,5 @@ PROPHET_PARAMS = {
     "yearly_seasonality": True,
     "weekly_seasonality": True,
     "daily_seasonality": False,
+    "uncertainty_samples": 0,  # Only the forecast itself is used, and this is much faster.
 }

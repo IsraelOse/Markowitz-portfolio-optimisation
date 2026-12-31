@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 from datetime import date, timedelta
+from functools import cache
 
 import numpy as np
 import pandas as pd
@@ -21,6 +22,7 @@ def previous_trading_day(day: date) -> date:
     return days[-1].date()
 
 
+@cache
 def next_trading_day(day: date) -> date:
     """Return the first New York Stock Exchange trading day after the given day."""
     days = mcal.get_calendar("XNYS").valid_days(day + timedelta(days=1), day + timedelta(days=10))
@@ -39,6 +41,7 @@ def _normalise_holiday_name(name: str) -> str:
     return cleaned.strip("_")
 
 
+@cache
 def _get_us_trading_holidays(start_year: int = 2020, end_year: int = 2030) -> pd.DataFrame:
     """
     Fetch US trading holidays using the official exchange calendar.

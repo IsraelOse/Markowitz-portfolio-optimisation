@@ -8,6 +8,20 @@ _(Needless to say it's for illustrative purposes and not financial advice)._
 **Live results**: GitHub Actions runs the pipeline every day (scheduled for 9am UTC, though GitHub often starts it later). The results are shown at [iooanalytics.com/forecasts](https://iooanalytics.com/forecasts/).
 
 
+## Rebuild in progress
+
+The project is being rebuilt as five forecasting models that share one portfolio model, tested with
+simulated $100,000 accounts. It grew out of a group study,
+[Robust Portfolio Optimization](https://github.com/IsraelOse/robust-portfolio-optimization).
+
+- [The portfolio model](docs/MODEL.md): variables, objective and constraints
+- [Decision records](docs/decisions): why things are built this way
+- `scripts/run_model1.cmd`: tunes Model 1 on 2016 to 2022 prices. On other systems, run
+  `poetry run python -m scripts.backtest_model1`
+
+The coding was done with help from AI. The sections below describe the first version, which is
+still live.
+
 ## Components
 
 ### 1. Prophet (Time Series Forecasting)
@@ -150,7 +164,6 @@ result = run_optimisation(
 
 print(f"Optimal Weights: {result['weights']}")
 print(f"Predicted Returns: {result['predicted_returns']}")
-print(f"Current Prices: {result['current_prices']}")
 print(f"Prediction Date: {result['prediction_date']}")
 ```
 
