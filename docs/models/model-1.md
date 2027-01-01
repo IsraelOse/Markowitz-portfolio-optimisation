@@ -1,6 +1,8 @@
 # Model 1: Prophet with the new portfolio model
 
-This is the short version. The [full report](model-1-report.pdf) explains the method, mathematics and results.
+This is the short version. The [plain-language report](model-1-report.pdf) adds
+the method and charts. The [academic report](model-1-academic-report.pdf) adds the literature, statistical tests and
+full results.
 
 **Question.** Was the first version held back by its forecasts, or by how it split the money?
 
