@@ -1,5 +1,7 @@
 # Model 1: Prophet with the new portfolio model
 
+This is the short version. The [full report](model-1-report.pdf) explains the method, mathematics and results.
+
 **Question.** Was the first version held back by its forecasts, or by how it split the money?
 
 **Answer.** Both, and the forecasts could not be rescued. Prophet showed no skill on 100 large US stocks.
