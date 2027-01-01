@@ -19,14 +19,16 @@ logger = logging.getLogger(__name__)
 def previous_trading_day(day: date) -> date:
     """Return the last New York Stock Exchange trading day before the given day."""
     days = mcal.get_calendar("XNYS").valid_days(day - timedelta(days=10), day - timedelta(days=1))
-    return days[-1].date()
+    previous: date = days[-1].date()
+    return previous
 
 
 @cache
 def next_trading_day(day: date) -> date:
     """Return the first New York Stock Exchange trading day after the given day."""
     days = mcal.get_calendar("XNYS").valid_days(day + timedelta(days=1), day + timedelta(days=10))
-    return days[0].date()
+    following: date = days[0].date()
+    return following
 
 
 def _normalise_holiday_name(name: str) -> str:

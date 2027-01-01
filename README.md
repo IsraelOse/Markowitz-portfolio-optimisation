@@ -15,6 +15,7 @@ simulated $100,000 accounts. It grew out of a group study,
 [Robust Portfolio Optimization](https://github.com/IsraelOse/robust-portfolio-optimization).
 
 - [The portfolio model](docs/MODEL.md): variables, objective and constraints
+- [Model 1 results](docs/models/model-1.md): Prophet earned no trust, and the portfolio rules reduced risk
 - [Decision records](docs/decisions): why things are built this way
 - `scripts/run_model1.cmd`: tunes Model 1 on 2016 to 2022 prices. On other systems, run
   `poetry run python -m scripts.backtest_model1`
